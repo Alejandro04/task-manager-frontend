@@ -1,0 +1,36 @@
+{
+  "users": [
+    {
+      "firstName": "Test",
+      "lastName": "User",
+      "email": "test@example.com",
+      "password": "TestPassword123!"
+    },
+    {
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "john@example.com",
+      "password": "JohnPassword123!"
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Task de prueba 1",
+      "description": "Esta es una tarea de prueba para el e2e",
+      "status": "pending",
+      "priority": "high"
+    },
+    {
+      "title": "Task de prueba 2",
+      "description": "Segunda tarea de prueba",
+      "status": "in_progress",
+      "priority": "medium"
+    },
+    {
+      "title": "Task de prueba 3",
+      "description": "Tercera tarea de prueba",
+      "status": "completed",
+      "priority": "low"
+    }
+  ]
+}
