@@ -10,7 +10,7 @@ export class TaskService {
     const response = await apiClient.get<any[]>(this.BASE_PATH);
     console.log('TaskService.getTasks: Raw response:', response.data);
     
-    // ✅ Normalizar tareas (convertir _id a id)
+    // ✅ Normalize tasks (convert _id to id)
     const normalizedTasks = normalizeTasks(response.data);
     console.log('TaskService.getTasks: Normalized tasks:', normalizedTasks);
     
@@ -24,7 +24,7 @@ export class TaskService {
     console.log('TaskService.getTask: Fetching task', id);
     const response = await apiClient.get<any>(`${this.BASE_PATH}/${id}`);
     
-    // ✅ Normalizar tarea
+    // ✅ Normalize task
     const normalizedTask = normalizeTask(response.data);
     if (!normalizedTask) {
       throw new Error('Failed to normalize task from backend');
@@ -38,7 +38,7 @@ export class TaskService {
     const response = await apiClient.post<any>(this.BASE_PATH, data);
     console.log('TaskService.createTask: Raw response:', response.data);
     
-    // ✅ Normalizar tarea creada
+    // ✅ Normalize created task
     const normalizedTask = normalizeTask(response.data);
     if (!normalizedTask) {
       console.error('TaskService.createTask: Failed to normalize task:', response.data);
@@ -57,7 +57,7 @@ export class TaskService {
     const response = await apiClient.patch<any>(`${this.BASE_PATH}/${id}`, data);
     console.log('TaskService.updateTask: Raw response:', response.data);
     
-    // ✅ Normalizar tarea actualizada
+    // ✅ Normalize updated task
     const normalizedTask = normalizeTask(response.data);
     if (!normalizedTask) {
       throw new Error('Failed to normalize updated task');
@@ -94,7 +94,7 @@ export class TaskService {
       'TaskService.markAsDone is deprecated. Use updateStatus(id, TaskStatus.DONE) instead.'
     );
     
-    // Delegamos al método unificado
+    // Delegate to unified method
     return this.updateStatus(id, 'DONE' as TaskStatus);
   }
 
@@ -106,7 +106,7 @@ export class TaskService {
     const response = await apiClient.patch<any>(`${this.BASE_PATH}/${id}/status`, { status });
     console.log('TaskService.updateStatus: Raw response:', response.data);
     
-    // ✅ Normalizar tarea con estado actualizado
+    // ✅ Normalize task with updated status
     const normalizedTask = normalizeTask(response.data);
     if (!normalizedTask) {
       throw new Error('Failed to normalize task after status update');

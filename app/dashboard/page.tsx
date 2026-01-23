@@ -46,7 +46,7 @@ export default function DashboardPage() {
       setLoading(true);
       setError(null);
       
-      // ✅ El servicio ya normaliza las tareas (_id -> id)
+      // ✅ The service already normalizes tasks (_id -> id)
       const data = await TaskService.getTasks();
       console.log('Dashboard: Loaded and normalized tasks:', data);
       

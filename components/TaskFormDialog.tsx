@@ -35,23 +35,23 @@ export function TaskFormDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // ✅ Actualizar el formulario cuando cambie initialData o cuando se abra el modal
+  // ✅ Update the form when initialData changes or when the modal opens
   useEffect(() => {
     if (open) {
       if (initialData) {
-        // Si hay datos iniciales (modo edición), cargarlos en el formulario
+        // If there is initial data (edit mode), load it into the form
         setFormData({
           title: initialData.title || '',
           description: initialData.description || '',
         });
       } else {
-        // Si no hay datos iniciales (modo creación), limpiar el formulario
+        // If there is no initial data (create mode), clear the form
         setFormData({
           title: '',
           description: '',
         });
       }
-      // Limpiar cualquier error previo al abrir el modal
+      // Clear any previous errors when opening the modal
       setError(null);
     }
   }, [open, initialData]);
@@ -69,7 +69,7 @@ export function TaskFormDialog({
     try {
       await onSubmit(formData);
       onClose();
-      // Los datos se limpiarán automáticamente cuando se abra el modal la próxima vez
+      // Data will be automatically cleared when the modal is opened next time
     } catch (err: any) {
       setError(err.response?.data?.message || 'An error occurred');
     } finally {

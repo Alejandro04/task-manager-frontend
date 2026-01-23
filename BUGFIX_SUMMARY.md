@@ -1,99 +1,99 @@
-# Resumen de Cambios - Corrección de Bugs en Task Manager
+# Change Summary - Bug Fixes in Task Manager
 
-## Problema Identificado
+## Identified Problem
 
-Los logs mostraban dos errores relacionados con `task.id` siendo `undefined`:
+The logs showed two errors related to `task.id` being `undefined`:
 ```
 method: 'POST', url: '/tasks/undefined/mark-as-done'
 method: 'PATCH', url: '/tasks/undefined'
 ```
 
-Esto ocurre cuando se intenta operar sobre una tarea sin ID válido.
+This occurs when attempting to operate on a task without a valid ID.
 
-## Cambios Realizados
+## Changes Made
 
-### 1. **TaskCard.tsx** - Validaciones Defensivas
-- ✅ Agregada validación para verificar que `task.id` existe antes de renderizar
-- ✅ Muestra un mensaje de error si el ID falta
-- ✅ Agregadas validaciones en cada handler (markDone, edit, delete)
-- ✅ Agregado debug info en modo desarrollo para mostrar el ID de la tarea
+### 1. **TaskCard.tsx** - Defensive Validations
+- ✅ Added validation to verify that `task.id` exists before rendering
+- ✅ Shows error message if ID is missing
+- ✅ Added validations in each handler (markDone, edit, delete)
+- ✅ Added debug info in development mode to display task ID
 
-### 2. **task.service.ts** - Validación de Parámetros y uso de PATCH
-- ✅ Agregadas validaciones `if (!id)` antes de cada llamada HTTP
-- ✅ Mensajes de error claros cuando falta el ID
-- ✅ Logging detallado de cada operación para debugging
-- ✅ Validación de respuesta en `createTask` para asegurar que el backend devuelve un ID
-- ✅ Uso del verbo HTTP **PATCH** para actualización parcial de tareas (en lugar de PUT)
+### 2. **task.service.ts** - Parameter Validation and PATCH Usage
+- ✅ Added `if (!id)` validations before each HTTP call
+- ✅ Clear error messages when ID is missing
+- ✅ Detailed logging of each operation for debugging
+- ✅ Response validation in `createTask` to ensure backend returns an ID
+- ✅ Use of **PATCH** HTTP verb for partial task updates (instead of PUT)
 
-### 3. **dashboard/page.tsx** - Manejo Robusto de Errores
-- ✅ Agregada validación de tareas antes de agregar al estado
-- ✅ Filtrado de tareas sin ID para prevenir errores
-- ✅ Validaciones en todos los handlers (create, update, delete, markDone, statusChange)
-- ✅ Mensajes de error informativos al usuario
-- ✅ Logging exhaustivo para debugging
-- ✅ Guardado de datos raw para análisis
+### 3. **dashboard/page.tsx** - Robust Error Handling
+- ✅ Added task validation before adding to state
+- ✅ Filtering of tasks without ID to prevent errors
+- ✅ Validations in all handlers (create, update, delete, markDone, statusChange)
+- ✅ Informative error messages to the user
+- ✅ Comprehensive logging for debugging
+- ✅ Saved raw data for analysis
 
-### 4. **TaskDebugInfo.tsx** - Nuevo Componente de Debug
-- ✅ Componente para detectar y mostrar tareas sin ID
-- ✅ Solo se muestra en desarrollo
-- ✅ Muestra información detallada sobre tareas problemáticas
-- ✅ Ayuda a identificar la causa raíz (backend, mapeo, etc.)
+### 4. **TaskDebugInfo.tsx** - New Debug Component
+- ✅ Component to detect and display tasks without ID
+- ✅ Only shown in development mode
+- ✅ Shows detailed information about problematic tasks
+- ✅ Helps identify root cause (backend, mapping, etc.)
 
-## Verbos HTTP Utilizados
+## HTTP Verbs Used
 
-La aplicación utiliza los siguientes verbos HTTP según las mejores prácticas RESTful:
+The application uses the following HTTP verbs according to RESTful best practices:
 
-- **GET** `/tasks` - Obtener todas las tareas
-- **GET** `/tasks/:id` - Obtener una tarea específica
-- **POST** `/tasks` - Crear una nueva tarea
-- **PATCH** `/tasks/:id` - Actualizar parcialmente una tarea
-- **DELETE** `/tasks/:id` - Eliminar una tarea
-- **POST** `/tasks/:id/mark-as-done` - Marcar tarea como completada
-- **PATCH** `/tasks/:id/status` - Actualizar solo el estado de una tarea
+- **GET** `/tasks` - Get all tasks
+- **GET** `/tasks/:id` - Get a specific task
+- **POST** `/tasks` - Create a new task
+- **PATCH** `/tasks/:id` - Partially update a task
+- **DELETE** `/tasks/:id` - Delete a task
+- **POST** `/tasks/:id/mark-as-done` - Mark task as completed
+- **PATCH** `/tasks/:id/status` - Update only task status
 
-> **Nota sobre PATCH vs PUT**: Se utiliza PATCH en lugar de PUT porque solo se actualizan campos específicos de la tarea, no se reemplaza el recurso completo. Esto es más eficiente y sigue las convenciones RESTful.
+> **Note about PATCH vs PUT**: PATCH is used instead of PUT because only specific fields of the task are updated, not replacing the entire resource. This is more efficient and follows RESTful conventions.
 
-## Posibles Causas del Problema Original
+## Possible Causes of Original Problem
 
-1. **Backend no devuelve el campo 'id'**: El backend podría estar usando un nombre diferente (`_id`, `taskId`, etc.)
-2. **Problemas de mapeo**: Los datos del backend no se están mapeando correctamente
-3. **Timing issues**: Las tareas se están usando antes de que el ID sea asignado
-4. **Problemas de base de datos**: Los registros no tienen IDs asignados
+1. **Backend doesn't return 'id' field**: The backend might be using a different name (`_id`, `taskId`, etc.)
+2. **Mapping issues**: Backend data is not being mapped correctly
+3. **Timing issues**: Tasks are being used before the ID is assigned
+4. **Database issues**: Records don't have IDs assigned
 
-## Cómo Diagnosticar el Problema
+## How to Diagnose the Problem
 
-Con los cambios implementados, ahora podrás:
+With the implemented changes, you can now:
 
-1. **Ver logs en consola** de cada operación con datos completos
-2. **Identificar tareas sin ID** gracias al componente TaskDebugInfo
-3. **Prevenir crashes** con las validaciones defensivas
-4. **Obtener mensajes de error claros** cuando algo falla
+1. **See console logs** of each operation with complete data
+2. **Identify tasks without ID** thanks to the TaskDebugInfo component
+3. **Prevent crashes** with defensive validations
+4. **Get clear error messages** when something fails
 
-## Próximos Pasos Recomendados
+## Recommended Next Steps
 
-1. **Verificar el backend**: Asegurarse de que devuelve el campo 'id' correctamente
-2. **Revisar la respuesta de la API**: Usar las herramientas de desarrollo para ver qué devuelve realmente el backend
-3. **Verificar el mapeo**: Si el backend usa un nombre diferente para el ID, crear un mapper
+1. **Verify the backend**: Ensure it returns the 'id' field correctly
+2. **Review API response**: Use development tools to see what the backend actually returns
+3. **Verify mapping**: If the backend uses a different name for the ID, create a mapper
 
 ## Testing
 
-Para probar los cambios:
-1. Intenta crear una nueva tarea
-2. Intenta marcar una tarea como completa
-3. Intenta editar una tarea
-4. Intenta eliminar una tarea
-5. Revisa la consola del navegador para ver los logs detallados
+To test the changes:
+1. Try creating a new task
+2. Try marking a task as complete
+3. Try editing a task
+4. Try deleting a task
+5. Check the browser console for detailed logs
 
-Si alguna tarea no tiene ID, verás:
-- Una alerta roja en el dashboard (en modo desarrollo)
-- Logs detallados en la consola
-- Mensajes de error al intentar operaciones
+If any task doesn't have an ID, you'll see:
+- A red alert on the dashboard (in development mode)
+- Detailed logs in the console
+- Error messages when attempting operations
 
-## Archivos Modificados
+## Modified Files
 
 1. `components/TaskCard.tsx` - 3,953 bytes
 2. `lib/services/task.service.ts` - 2,819 bytes
 3. `app/dashboard/page.tsx` - 8,581 bytes
-4. `components/TaskDebugInfo.tsx` - 1,428 bytes (nuevo)
+4. `components/TaskDebugInfo.tsx` - 1,428 bytes (new)
 
-Total: 4 archivos, 16,781 bytes de código actualizado
+Total: 4 files, 16,781 bytes of updated code

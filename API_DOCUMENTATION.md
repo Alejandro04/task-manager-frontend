@@ -1,28 +1,28 @@
-# Task Manager - Documentación de la API
+# Task Manager - API Documentation
 
-## Descripción General
+## Overview
 
-Esta aplicación utiliza una arquitectura RESTful para la gestión de tareas. Todos los endpoints están diseñados siguiendo las mejores prácticas de diseño de APIs REST.
+This application uses a RESTful architecture for task management. All endpoints are designed following REST API best practices.
 
 ## Base URL
 
 ```
-API_URL definida en lib/config.ts
+API_URL defined in lib/config.ts
 ```
 
-## Autenticación
+## Authentication
 
-Todas las solicitudes requieren un token JWT en el header `Authorization`:
+All requests require a JWT token in the `Authorization` header:
 
 ```
 Authorization: Bearer <token>
 ```
 
-El token se obtiene mediante el flujo de autenticación con AWS Cognito.
+The token is obtained through the AWS Cognito authentication flow.
 
-## Endpoints de Tareas
+## Task Endpoints
 
-### 1. Obtener todas las tareas
+### 1. Get All Tasks
 
 ```http
 GET /tasks
@@ -31,13 +31,13 @@ GET /tasks
 **Headers:**
 - `Authorization: Bearer <token>`
 
-**Respuesta exitosa (200 OK):**
+**Successful Response (200 OK):**
 ```json
 [
   {
     "_id": "uuid-123",
-    "title": "Mi tarea",
-    "description": "Descripción de la tarea",
+    "title": "My task",
+    "description": "Task description",
     "status": "pending",
     "priority": "high",
     "dueDate": "2024-12-31T23:59:59Z",
@@ -47,28 +47,28 @@ GET /tasks
 ]
 ```
 
-**Nota:** El frontend normaliza automáticamente `_id` a `id` mediante el mapper.
+**Note:** The frontend automatically normalizes `_id` to `id` using the mapper.
 
 ---
 
-### 2. Obtener una tarea específica
+### 2. Get a Specific Task
 
 ```http
 GET /tasks/:id
 ```
 
-**Parámetros de URL:**
-- `id` (string, required): ID de la tarea
+**URL Parameters:**
+- `id` (string, required): Task ID
 
 **Headers:**
 - `Authorization: Bearer <token>`
 
-**Respuesta exitosa (200 OK):**
+**Successful Response (200 OK):**
 ```json
 {
   "_id": "uuid-123",
-  "title": "Mi tarea",
-  "description": "Descripción de la tarea",
+  "title": "My task",
+  "description": "Task description",
   "status": "pending",
   "priority": "high",
   "dueDate": "2024-12-31T23:59:59Z",
@@ -79,7 +79,7 @@ GET /tasks/:id
 
 ---
 
-### 3. Crear una nueva tarea
+### 3. Create a New Task
 
 ```http
 POST /tasks
@@ -92,25 +92,25 @@ POST /tasks
 **Body:**
 ```json
 {
-  "title": "Nueva tarea",
-  "description": "Descripción de la tarea",
+  "title": "New task",
+  "description": "Task description",
   "priority": "high",
   "dueDate": "2024-12-31T23:59:59Z"
 }
 ```
 
-**Campos del body:**
-- `title` (string, required): Título de la tarea
-- `description` (string, optional): Descripción detallada
-- `priority` (string, required): Prioridad - valores: "low", "medium", "high"
-- `dueDate` (string ISO 8601, optional): Fecha de vencimiento
+**Body Fields:**
+- `title` (string, required): Task title
+- `description` (string, optional): Detailed description
+- `priority` (string, required): Priority - values: "low", "medium", "high"
+- `dueDate` (string ISO 8601, optional): Due date
 
-**Respuesta exitosa (201 Created):**
+**Successful Response (201 Created):**
 ```json
 {
-  "_id": "uuid-nuevo",
-  "title": "Nueva tarea",
-  "description": "Descripción de la tarea",
+  "_id": "uuid-new",
+  "title": "New task",
+  "description": "Task description",
   "status": "pending",
   "priority": "high",
   "dueDate": "2024-12-31T23:59:59Z",
@@ -121,35 +121,35 @@ POST /tasks
 
 ---
 
-### 4. Actualizar una tarea (Actualización parcial)
+### 4. Update a Task (Partial Update)
 
 ```http
 PATCH /tasks/:id
 ```
 
-**Parámetros de URL:**
-- `id` (string, required): ID de la tarea
+**URL Parameters:**
+- `id` (string, required): Task ID
 
 **Headers:**
 - `Authorization: Bearer <token>`
 - `Content-Type: application/json`
 
-**Body (todos los campos son opcionales):**
+**Body (all fields are optional):**
 ```json
 {
-  "title": "Título actualizado",
-  "description": "Descripción actualizada",
+  "title": "Updated title",
+  "description": "Updated description",
   "priority": "low",
   "dueDate": "2024-12-31T23:59:59Z"
 }
 ```
 
-**Respuesta exitosa (200 OK):**
+**Successful Response (200 OK):**
 ```json
 {
   "_id": "uuid-123",
-  "title": "Título actualizado",
-  "description": "Descripción actualizada",
+  "title": "Updated title",
+  "description": "Updated description",
   "status": "pending",
   "priority": "low",
   "dueDate": "2024-12-31T23:59:59Z",
@@ -158,22 +158,22 @@ PATCH /tasks/:id
 }
 ```
 
-**Nota importante sobre PATCH vs PUT:**
-- Se utiliza **PATCH** porque solo se actualizan los campos enviados en el body
-- **PUT** se usaría si se requiriera enviar el objeto completo para reemplazarlo
-- PATCH es más eficiente y flexible para actualizaciones parciales
-- Sigue las convenciones RESTful estándar
+**Important note about PATCH vs PUT:**
+- **PATCH** is used because only the fields sent in the body are updated
+- **PUT** would be used if the complete object needed to be sent for replacement
+- PATCH is more efficient and flexible for partial updates
+- Follows standard RESTful conventions
 
 ---
 
-### 5. Actualizar el estado de una tarea
+### 5. Update Task Status
 
 ```http
 PATCH /tasks/:id/status
 ```
 
-**Parámetros de URL:**
-- `id` (string, required): ID de la tarea
+**URL Parameters:**
+- `id` (string, required): Task ID
 
 **Headers:**
 - `Authorization: Bearer <token>`
@@ -186,17 +186,17 @@ PATCH /tasks/:id/status
 }
 ```
 
-**Estados válidos:**
-- `pending`: Pendiente
-- `in-progress`: En progreso
-- `completed`: Completada
+**Valid Statuses:**
+- `pending`: Pending
+- `in-progress`: In Progress
+- `completed`: Completed
 
-**Respuesta exitosa (200 OK):**
+**Successful Response (200 OK):**
 ```json
 {
   "_id": "uuid-123",
-  "title": "Mi tarea",
-  "description": "Descripción",
+  "title": "My task",
+  "description": "Description",
   "status": "completed",
   "priority": "high",
   "dueDate": "2024-12-31T23:59:59Z",
@@ -207,26 +207,26 @@ PATCH /tasks/:id/status
 
 ---
 
-### 6. Marcar una tarea como completada
+### 6. Mark Task as Done
 
 ```http
 POST /tasks/:id/mark-as-done
 ```
 
-**Parámetros de URL:**
-- `id` (string, required): ID de la tarea
+**URL Parameters:**
+- `id` (string, required): Task ID
 
 **Headers:**
 - `Authorization: Bearer <token>`
 
-**Body:** No requiere body
+**Body:** No body required
 
-**Respuesta exitosa (200 OK):**
+**Successful Response (200 OK):**
 ```json
 {
   "_id": "uuid-123",
-  "title": "Mi tarea",
-  "description": "Descripción",
+  "title": "My task",
+  "description": "Description",
   "status": "completed",
   "priority": "high",
   "dueDate": "2024-12-31T23:59:59Z",
@@ -235,123 +235,125 @@ POST /tasks/:id/mark-as-done
 }
 ```
 
-**Nota:** Este endpoint es un atajo conveniente para cambiar el estado a "completed" sin necesidad de enviar un body.
+**Note:** This endpoint is a convenient shortcut to change the status to "completed" without needing to send a body.
+
+**⚠️ Deprecation Notice:** This endpoint is deprecated. Use `PATCH /tasks/:id/status` with `{"status": "completed"}` instead. This endpoint will be removed in a future version.
 
 ---
 
-### 7. Eliminar una tarea
+### 7. Delete a Task
 
 ```http
 DELETE /tasks/:id
 ```
 
-**Parámetros de URL:**
-- `id` (string, required): ID de la tarea
+**URL Parameters:**
+- `id` (string, required): Task ID
 
 **Headers:**
 - `Authorization: Bearer <token>`
 
-**Respuesta exitosa (204 No Content):**
-Sin contenido en el body.
+**Successful Response (204 No Content):**
+No content in the body.
 
 ---
 
-## Códigos de Estado HTTP
+## HTTP Status Codes
 
-La API utiliza los siguientes códigos de estado:
+The API uses the following status codes:
 
-- **200 OK**: Solicitud exitosa
-- **201 Created**: Recurso creado exitosamente
-- **204 No Content**: Solicitud exitosa sin contenido en la respuesta
-- **400 Bad Request**: Datos de entrada inválidos
-- **401 Unauthorized**: Token de autenticación inválido o ausente
-- **404 Not Found**: Recurso no encontrado
-- **500 Internal Server Error**: Error del servidor
+- **200 OK**: Successful request
+- **201 Created**: Resource successfully created
+- **204 No Content**: Successful request with no content in response
+- **400 Bad Request**: Invalid input data
+- **401 Unauthorized**: Invalid or missing authentication token
+- **404 Not Found**: Resource not found
+- **500 Internal Server Error**: Server error
 
-## Manejo de Errores
+## Error Handling
 
-Todas las respuestas de error incluyen un objeto JSON con información detallada:
+All error responses include a JSON object with detailed information:
 
 ```json
 {
-  "error": "Mensaje de error",
-  "message": "Descripción detallada del error",
+  "error": "Error message",
+  "message": "Detailed error description",
   "statusCode": 400
 }
 ```
 
-## Normalización de Datos
+## Data Normalization
 
-El frontend utiliza un mapper (`lib/mappers/task.mapper.ts`) que realiza las siguientes transformaciones:
+The frontend uses a mapper (`lib/mappers/task.mapper.ts`) that performs the following transformations:
 
-1. **Convierte `_id` a `id`**: El backend usa `_id` (convención de MongoDB), pero el frontend usa `id`
-2. **Valida la estructura**: Asegura que todos los campos requeridos estén presentes
-3. **Maneja valores por defecto**: Proporciona valores por defecto para campos opcionales
+1. **Converts `_id` to `id`**: The backend uses `_id` (MongoDB convention), but the frontend uses `id`
+2. **Validates structure**: Ensures all required fields are present
+3. **Handles default values**: Provides default values for optional fields
 
-### Ejemplo de normalización:
+### Normalization Example:
 
-**Respuesta del backend:**
+**Backend Response:**
 ```json
 {
   "_id": "uuid-123",
-  "title": "Tarea",
+  "title": "Task",
   "status": "pending"
 }
 ```
 
-**Después de la normalización:**
+**After Normalization:**
 ```json
 {
   "id": "uuid-123",
   "_id": "uuid-123",
-  "title": "Tarea",
+  "title": "Task",
   "status": "pending"
 }
 ```
 
-## Implementación en el Cliente
+## Client Implementation
 
-El servicio de tareas (`lib/services/task.service.ts`) encapsula todas las llamadas a la API:
+The task service (`lib/services/task.service.ts`) encapsulates all API calls:
 
 ```typescript
 import { TaskService } from '@/lib/services/task.service';
 
-// Obtener todas las tareas
+// Get all tasks
 const tasks = await TaskService.getTasks();
 
-// Crear una tarea
+// Create a task
 const newTask = await TaskService.createTask({
-  title: "Nueva tarea",
-  description: "Descripción",
+  title: "New task",
+  description: "Description",
   priority: "high"
 });
 
-// Actualizar una tarea (PATCH)
+// Update a task (PATCH)
 const updatedTask = await TaskService.updateTask(taskId, {
-  title: "Título actualizado"
+  title: "Updated title"
 });
 
-// Marcar como completada
+// Mark as done (DEPRECATED - use updateStatus instead)
 const doneTask = await TaskService.markAsDone(taskId);
 
-// Cambiar estado
+// Change status (RECOMMENDED)
 const taskWithNewStatus = await TaskService.updateStatus(taskId, "in-progress");
 
-// Eliminar tarea
+// Delete task
 await TaskService.deleteTask(taskId);
 ```
 
-## Mejores Prácticas
+## Best Practices
 
-1. **Siempre validar el ID**: Antes de realizar operaciones, verificar que el ID exista
-2. **Usar PATCH para actualizaciones parciales**: Más eficiente que enviar el objeto completo
-3. **Manejo de errores**: Siempre envolver las llamadas en try-catch
-4. **Logging**: El servicio incluye logging detallado para debugging
-5. **Normalización**: Confiar en el mapper para manejar diferencias entre backend y frontend
+1. **Always validate ID**: Before performing operations, verify that the ID exists
+2. **Use PATCH for partial updates**: More efficient than sending the complete object
+3. **Error handling**: Always wrap calls in try-catch
+4. **Logging**: The service includes detailed logging for debugging
+5. **Normalization**: Trust the mapper to handle differences between backend and frontend
 
-## Seguridad
+## Security
 
-- Todos los endpoints requieren autenticación JWT
-- Los tokens expiran después de un tiempo determinado
-- El token se renueva automáticamente mediante el contexto de autenticación
-- Nunca exponer el token en logs o URLs
+- All endpoints require JWT authentication
+- Tokens expire after a determined time
+- The token is automatically renewed through the authentication context
+- Never expose the token in logs or URLs

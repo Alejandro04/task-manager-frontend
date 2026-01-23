@@ -44,8 +44,8 @@ export function TaskCard({
   onDelete,
   onStatusChange,
 }: TaskCardProps) {
-  // ✅ Con el mapper, task.id siempre existe
-  // Pero mantenemos una validación defensiva mínima
+  // ✅ With the mapper, task.id always exists
+  // But we maintain minimal defensive validation
   if (!task?.id) {
     console.error('TaskCard: Task without ID (this should not happen with mapper):', task);
     return (
@@ -62,13 +62,13 @@ export function TaskCard({
   const isOwner = task.ownerId === currentUserId;
   const canEdit = task.status !== 'DONE' || isOwner;
 
-  // Determinar qué acciones de estado están disponibles
+  // Determine which status actions are available
   const getStatusActions = () => {
     const actions = [];
 
     switch (task.status) {
       case 'PENDING':
-        // De PENDING solo puede ir a IN_PROGRESS
+        // From PENDING can only go to IN_PROGRESS
         actions.push({
           label: 'Start Task',
           icon: <PlayArrowIcon />,
@@ -79,7 +79,7 @@ export function TaskCard({
         break;
 
       case 'IN_PROGRESS':
-        // De IN_PROGRESS puede ir a DONE (solo el owner)
+        // From IN_PROGRESS can go to DONE (only the owner)
         if (isOwner) {
           actions.push({
             label: 'Mark as Done',
@@ -92,7 +92,7 @@ export function TaskCard({
         break;
 
       case 'DONE':
-        // De DONE puede ir a ARCHIVED
+        // From DONE can go to ARCHIVED
         actions.push({
           label: 'Archive',
           icon: <ArchiveIcon />,
@@ -103,7 +103,7 @@ export function TaskCard({
         break;
 
       case 'ARCHIVED':
-        // ARCHIVED es estado final
+        // ARCHIVED is final state
         break;
     }
 
@@ -136,7 +136,7 @@ export function TaskCard({
           Created: {format(new Date(task.createdAt), 'PPp')}
         </Typography>
 
-        {/* Debug info solo en desarrollo */}
+        {/* Debug info only in development */}
         {process.env.NODE_ENV === 'development' && (
           <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1 }}>
             ID: {task.id}
@@ -145,7 +145,7 @@ export function TaskCard({
       </CardContent>
       
       <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 2 }}>
-        {/* Botones de transición de estado */}
+        {/* Status transition buttons */}
         <Box sx={{ display: 'flex', gap: 1 }}>
           {statusActions.map((action, index) => (
             <Tooltip key={index} title={action.tooltip}>
@@ -162,7 +162,7 @@ export function TaskCard({
           ))}
         </Box>
 
-        {/* Botones de edición y eliminación */}
+        {/* Edit and delete buttons */}
         <Box>
           {canEdit && (
             <Tooltip title="Edit Task">

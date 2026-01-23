@@ -22,7 +22,7 @@ interface BackendTask {
  */
 export function mapBackendTaskToFrontend(backendTask: BackendTask): Task {
   return {
-    id: backendTask._id, // ✅ Mapear _id a id
+    id: backendTask._id, // ✅ Map _id to id
     title: backendTask.title,
     description: backendTask.description,
     status: backendTask.status as any,
@@ -55,12 +55,12 @@ export function normalizeTask(task: any): Task | null {
     return null;
   }
 
-  // Si ya tiene 'id', devolver como está
+  // If it already has 'id', return as is
   if (task.id) {
     return task as Task;
   }
 
-  // Si tiene '_id', mapear a 'id'
+  // If it has '_id', map to 'id'
   if (task._id) {
     return mapBackendTaskToFrontend(task);
   }
