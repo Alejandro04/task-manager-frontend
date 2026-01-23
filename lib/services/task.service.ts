@@ -75,21 +75,27 @@ export class TaskService {
     console.log('TaskService.deleteTask: Task deleted successfully');
   }
 
+  /**
+   * @deprecated Use updateStatus(id, TaskStatus.DONE) instead
+   * This method is kept for backwards compatibility but will be removed in a future version.
+   * 
+   * @example
+   * // ❌ Old way (deprecated)
+   * await TaskService.markAsDone(taskId);
+   * 
+   * // ✅ New way (recommended)
+   * await TaskService.updateStatus(taskId, TaskStatus.DONE);
+   */
   static async markAsDone(id: string): Promise<Task> {
     if (!id) {
       throw new Error('Task ID is required');
     }
-    console.log('TaskService.markAsDone: Marking task as done', id);
-    const response = await apiClient.post<any>(`${this.BASE_PATH}/${id}/mark-as-done`);
-    console.log('TaskService.markAsDone: Raw response:', response.data);
+    console.warn(
+      'TaskService.markAsDone is deprecated. Use updateStatus(id, TaskStatus.DONE) instead.'
+    );
     
-    // ✅ Normalizar tarea marcada como completada
-    const normalizedTask = normalizeTask(response.data);
-    if (!normalizedTask) {
-      throw new Error('Failed to normalize task after marking as done');
-    }
-    
-    return normalizedTask;
+    // Delegamos al método unificado
+    return this.updateStatus(id, 'DONE' as TaskStatus);
   }
 
   static async updateStatus(id: string, status: TaskStatus): Promise<Task> {

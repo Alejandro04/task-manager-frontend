@@ -113,23 +113,6 @@ export default function DashboardPage() {
     }
   };
 
-  const handleMarkDone = async (taskId: string) => {
-    if (!taskId) {
-      console.error('Dashboard: Cannot mark task as done - no ID provided');
-      alert('Error: Task ID is missing');
-      return;
-    }
-
-    try {
-      console.log('Dashboard: Marking task as done:', taskId);
-      await TaskService.markAsDone(taskId);
-      await loadTasks();
-    } catch (err: any) {
-      console.error('Dashboard: Error marking task as done:', err);
-      alert(err.response?.data?.message || err.message || 'Failed to mark task as done');
-    }
-  };
-
   const handleStatusChange = async (taskId: string, status: TaskStatus) => {
     if (!taskId) {
       console.error('Dashboard: Cannot update status - no ID provided');
@@ -229,7 +212,6 @@ export default function DashboardPage() {
                 currentUserId={user?.id || ''}
                 onEdit={handleEditTask}
                 onDelete={handleDeleteTask}
-                onMarkDone={handleMarkDone}
                 onStatusChange={handleStatusChange}
               />
             ))

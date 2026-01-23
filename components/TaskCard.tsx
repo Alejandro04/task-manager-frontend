@@ -27,7 +27,6 @@ interface TaskCardProps {
   currentUserId: string;
   onEdit: (task: Task) => void;
   onDelete: (taskId: string) => void;
-  onMarkDone: (taskId: string) => void;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
 }
 
@@ -43,7 +42,6 @@ export function TaskCard({
   currentUserId,
   onEdit,
   onDelete,
-  onMarkDone,
   onStatusChange,
 }: TaskCardProps) {
   // ✅ Con el mapper, task.id siempre existe
@@ -89,7 +87,6 @@ export function TaskCard({
             color: 'success' as const,
             nextStatus: 'DONE' as TaskStatus,
             tooltip: 'Mark this task as completed',
-            useLegacyAction: true, // Usar el endpoint /mark-as-done
           });
         }
         break;
@@ -114,16 +111,6 @@ export function TaskCard({
   };
 
   const statusActions = getStatusActions();
-
-  const handleStatusAction = (action: any) => {
-    if (action.useLegacyAction) {
-      // Usar el endpoint específico mark-as-done
-      onMarkDone(task.id);
-    } else {
-      // Usar el endpoint genérico de cambio de estado
-      onStatusChange(task.id, action.nextStatus);
-    }
-  };
 
   return (
     <Card sx={{ mb: 2 }}>
@@ -167,7 +154,7 @@ export function TaskCard({
                 color={action.color}
                 size="small"
                 startIcon={action.icon}
-                onClick={() => handleStatusAction(action)}
+                onClick={() => onStatusChange(task.id, action.nextStatus)}
               >
                 {action.label}
               </Button>
