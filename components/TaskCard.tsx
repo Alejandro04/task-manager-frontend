@@ -42,6 +42,21 @@ export function TaskCard({
   onDelete,
   onMarkDone,
 }: TaskCardProps) {
+  // ✅ Con el mapper, task.id siempre existe
+  // Pero mantenemos una validación defensiva mínima
+  if (!task?.id) {
+    console.error('TaskCard: Task without ID (this should not happen with mapper):', task);
+    return (
+      <Card sx={{ mb: 2, bgcolor: 'error.light' }}>
+        <CardContent>
+          <Typography variant="body2" color="error">
+            Error: Task data is invalid. Please refresh the page.
+          </Typography>
+        </CardContent>
+      </Card>
+    );
+  }
+
   const isOwner = task.ownerId === currentUserId;
   const canMarkDone = isOwner && task.status !== 'DONE' && task.status !== 'ARCHIVED';
   const canEdit = task.status !== 'DONE' || isOwner;
@@ -69,6 +84,13 @@ export function TaskCard({
         <Typography variant="caption" color="text.secondary">
           Created: {format(new Date(task.createdAt), 'PPp')}
         </Typography>
+
+        {/* Debug info solo en desarrollo */}
+        {process.env.NODE_ENV === 'development' && (
+          <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1 }}>
+            ID: {task.id}
+          </Typography>
+        )}
       </CardContent>
       
       <CardActions sx={{ justifyContent: 'flex-end' }}>

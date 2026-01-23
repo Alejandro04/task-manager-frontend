@@ -44,53 +44,106 @@ export default function DashboardPage() {
   const loadTasks = async () => {
     try {
       setLoading(true);
-      const data = await TaskService.getTasks();
-      setTasks(data);
       setError(null);
+      
+      // ✅ El servicio ya normaliza las tareas (_id -> id)
+      const data = await TaskService.getTasks();
+      console.log('Dashboard: Loaded and normalized tasks:', data);
+      
+      setTasks(data);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load tasks');
+      console.error('Dashboard: Error loading tasks:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to load tasks');
     } finally {
       setLoading(false);
     }
   };
 
   const handleCreateTask = async (data: CreateTaskDTO) => {
-    await TaskService.createTask(data);
-    await loadTasks();
+    try {
+      console.log('Dashboard: Creating task:', data);
+      const newTask = await TaskService.createTask(data);
+      console.log('Dashboard: Task created:', newTask);
+      
+      setOpenDialog(false);
+      await loadTasks();
+    } catch (err: any) {
+      console.error('Dashboard: Error creating task:', err);
+      alert(err.response?.data?.message || err.message || 'Failed to create task');
+    }
   };
 
   const handleUpdateTask = async (data: CreateTaskDTO) => {
-    if (!editingTask) return;
-    await TaskService.updateTask(editingTask.id, data as UpdateTaskDTO);
-    await loadTasks();
-    setEditingTask(null);
+    if (!editingTask?.id) {
+      console.error('Dashboard: Cannot update task - no editing task or ID');
+      alert('Error: Task ID is missing');
+      return;
+    }
+
+    try {
+      console.log('Dashboard: Updating task:', editingTask.id, data);
+      const updatedTask = await TaskService.updateTask(editingTask.id, data as UpdateTaskDTO);
+      console.log('Dashboard: Task updated:', updatedTask);
+      
+      setEditingTask(null);
+      setOpenDialog(false);
+      await loadTasks();
+    } catch (err: any) {
+      console.error('Dashboard: Error updating task:', err);
+      alert(err.response?.data?.message || err.message || 'Failed to update task');
+    }
   };
 
   const handleDeleteTask = async (taskId: string) => {
+    if (!taskId) {
+      console.error('Dashboard: Cannot delete task - no ID provided');
+      alert('Error: Task ID is missing');
+      return;
+    }
+
     if (!confirm('Are you sure you want to delete this task?')) return;
+    
     try {
+      console.log('Dashboard: Deleting task:', taskId);
       await TaskService.deleteTask(taskId);
       await loadTasks();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to delete task');
+      console.error('Dashboard: Error deleting task:', err);
+      alert(err.response?.data?.message || err.message || 'Failed to delete task');
     }
   };
 
   const handleMarkDone = async (taskId: string) => {
+    if (!taskId) {
+      console.error('Dashboard: Cannot mark task as done - no ID provided');
+      alert('Error: Task ID is missing');
+      return;
+    }
+
     try {
+      console.log('Dashboard: Marking task as done:', taskId);
       await TaskService.markAsDone(taskId);
       await loadTasks();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to mark task as done');
+      console.error('Dashboard: Error marking task as done:', err);
+      alert(err.response?.data?.message || err.message || 'Failed to mark task as done');
     }
   };
 
   const handleStatusChange = async (taskId: string, status: TaskStatus) => {
+    if (!taskId) {
+      console.error('Dashboard: Cannot update status - no ID provided');
+      alert('Error: Task ID is missing');
+      return;
+    }
+
     try {
+      console.log('Dashboard: Updating task status:', taskId, status);
       await TaskService.updateStatus(taskId, status);
       await loadTasks();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to update task status');
+      console.error('Dashboard: Error updating task status:', err);
+      alert(err.response?.data?.message || err.message || 'Failed to update task status');
     }
   };
 
@@ -100,6 +153,12 @@ export default function DashboardPage() {
   };
 
   const handleEditTask = (task: Task) => {
+    if (!task?.id) {
+      console.error('Dashboard: Cannot edit task - no ID');
+      alert('Error: Task ID is missing');
+      return;
+    }
+    console.log('Dashboard: Editing task:', task);
     setEditingTask(task);
     setOpenDialog(true);
   };
@@ -132,7 +191,7 @@ export default function DashboardPage() {
 
         <Container maxWidth="md" sx={{ mt: 4, mb: 8 }}>
           {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
+            <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
               {error}
             </Alert>
           )}
