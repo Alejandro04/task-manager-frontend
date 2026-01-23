@@ -164,7 +164,7 @@ export default function DashboardPage() {
               Task Manager
             </Typography>
             <Typography variant="body2" sx={{ mr: 2 }}>
-              {user?.username}
+              {user?.email}
             </Typography>
             <IconButton color="inherit" onClick={handleLogout}>
               <LogoutIcon />
