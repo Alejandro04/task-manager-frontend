@@ -10,11 +10,14 @@ import {
   IconButton,
   Box,
   Tooltip,
+  Button,
 } from '@mui/material';
 import {
   Edit as EditIcon,
   Delete as DeleteIcon,
   CheckCircle as CheckCircleIcon,
+  PlayArrow as PlayArrowIcon,
+  Archive as ArchiveIcon,
 } from '@mui/icons-material';
 import { format } from 'date-fns';
 import type { Task, TaskStatus } from '@/types';
@@ -41,6 +44,7 @@ export function TaskCard({
   onEdit,
   onDelete,
   onMarkDone,
+  onStatusChange,
 }: TaskCardProps) {
   // ✅ Con el mapper, task.id siempre existe
   // Pero mantenemos una validación defensiva mínima
@@ -58,8 +62,68 @@ export function TaskCard({
   }
 
   const isOwner = task.ownerId === currentUserId;
-  const canMarkDone = isOwner && task.status !== 'DONE' && task.status !== 'ARCHIVED';
   const canEdit = task.status !== 'DONE' || isOwner;
+
+  // Determinar qué acciones de estado están disponibles
+  const getStatusActions = () => {
+    const actions = [];
+
+    switch (task.status) {
+      case 'PENDING':
+        // De PENDING solo puede ir a IN_PROGRESS
+        actions.push({
+          label: 'Start Task',
+          icon: <PlayArrowIcon />,
+          color: 'primary' as const,
+          nextStatus: 'IN_PROGRESS' as TaskStatus,
+          tooltip: 'Start working on this task',
+        });
+        break;
+
+      case 'IN_PROGRESS':
+        // De IN_PROGRESS puede ir a DONE (solo el owner)
+        if (isOwner) {
+          actions.push({
+            label: 'Mark as Done',
+            icon: <CheckCircleIcon />,
+            color: 'success' as const,
+            nextStatus: 'DONE' as TaskStatus,
+            tooltip: 'Mark this task as completed',
+            useLegacyAction: true, // Usar el endpoint /mark-as-done
+          });
+        }
+        break;
+
+      case 'DONE':
+        // De DONE puede ir a ARCHIVED
+        actions.push({
+          label: 'Archive',
+          icon: <ArchiveIcon />,
+          color: 'warning' as const,
+          nextStatus: 'ARCHIVED' as TaskStatus,
+          tooltip: 'Archive this task',
+        });
+        break;
+
+      case 'ARCHIVED':
+        // ARCHIVED es estado final
+        break;
+    }
+
+    return actions;
+  };
+
+  const statusActions = getStatusActions();
+
+  const handleStatusAction = (action: any) => {
+    if (action.useLegacyAction) {
+      // Usar el endpoint específico mark-as-done
+      onMarkDone(task.id);
+    } else {
+      // Usar el endpoint genérico de cambio de estado
+      onStatusChange(task.id, action.nextStatus);
+    }
+  };
 
   return (
     <Card sx={{ mb: 2 }}>
@@ -69,7 +133,7 @@ export function TaskCard({
             {task.title}
           </Typography>
           <Chip
-            label={task.status}
+            label={task.status.replace('_', ' ')}
             color={statusColors[task.status]}
             size="small"
           />
@@ -93,40 +157,48 @@ export function TaskCard({
         )}
       </CardContent>
       
-      <CardActions sx={{ justifyContent: 'flex-end' }}>
-        {canMarkDone && (
-          <Tooltip title="Mark as Done">
+      <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 2 }}>
+        {/* Botones de transición de estado */}
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          {statusActions.map((action, index) => (
+            <Tooltip key={index} title={action.tooltip}>
+              <Button
+                variant="contained"
+                color={action.color}
+                size="small"
+                startIcon={action.icon}
+                onClick={() => handleStatusAction(action)}
+              >
+                {action.label}
+              </Button>
+            </Tooltip>
+          ))}
+        </Box>
+
+        {/* Botones de edición y eliminación */}
+        <Box>
+          {canEdit && (
+            <Tooltip title="Edit Task">
+              <IconButton
+                onClick={() => onEdit(task)}
+                color="primary"
+                size="small"
+              >
+                <EditIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          
+          <Tooltip title="Delete Task">
             <IconButton
-              onClick={() => onMarkDone(task.id)}
-              color="success"
+              onClick={() => onDelete(task.id)}
+              color="error"
               size="small"
             >
-              <CheckCircleIcon />
+              <DeleteIcon />
             </IconButton>
           </Tooltip>
-        )}
-        
-        {canEdit && (
-          <Tooltip title="Edit Task">
-            <IconButton
-              onClick={() => onEdit(task)}
-              color="primary"
-              size="small"
-            >
-              <EditIcon />
-            </IconButton>
-          </Tooltip>
-        )}
-        
-        <Tooltip title="Delete Task">
-          <IconButton
-            onClick={() => onDelete(task.id)}
-            color="error"
-            size="small"
-          >
-            <DeleteIcon />
-          </IconButton>
-        </Tooltip>
+        </Box>
       </CardActions>
     </Card>
   );

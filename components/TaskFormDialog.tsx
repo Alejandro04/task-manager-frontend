@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -28,11 +28,33 @@ export function TaskFormDialog({
   initialData,
   title,
 }: TaskFormDialogProps) {
-  const [formData, setFormData] = useState<CreateTaskDTO>(
-    initialData || { title: '', description: '' }
-  );
+  const [formData, setFormData] = useState<CreateTaskDTO>({
+    title: '',
+    description: '',
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // ✅ Actualizar el formulario cuando cambie initialData o cuando se abra el modal
+  useEffect(() => {
+    if (open) {
+      if (initialData) {
+        // Si hay datos iniciales (modo edición), cargarlos en el formulario
+        setFormData({
+          title: initialData.title || '',
+          description: initialData.description || '',
+        });
+      } else {
+        // Si no hay datos iniciales (modo creación), limpiar el formulario
+        setFormData({
+          title: '',
+          description: '',
+        });
+      }
+      // Limpiar cualquier error previo al abrir el modal
+      setError(null);
+    }
+  }, [open, initialData]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,7 +69,7 @@ export function TaskFormDialog({
     try {
       await onSubmit(formData);
       onClose();
-      setFormData({ title: '', description: '' });
+      // Los datos se limpiarán automáticamente cuando se abra el modal la próxima vez
     } catch (err: any) {
       setError(err.response?.data?.message || 'An error occurred');
     } finally {
@@ -69,6 +91,7 @@ export function TaskFormDialog({
               required
               fullWidth
               autoFocus
+              placeholder="Enter task title"
             />
             <TextField
               label="Description"
@@ -77,6 +100,7 @@ export function TaskFormDialog({
               multiline
               rows={4}
               fullWidth
+              placeholder="Enter task description (optional)"
             />
           </Box>
         </DialogContent>
