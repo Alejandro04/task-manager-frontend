@@ -1,17 +1,19 @@
+# Task Manager Frontend
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
 
-First, run the development server:
+First, install the dependencies:
+
+```bash
+npm install
+```
+
+Then, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -19,6 +21,55 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Available Scripts
+
+### Development
+- `npm run dev` - Start the development server
+- `npm run build` - Build the application for production
+- `npm run start` - Start the production server
+- `npm run lint` - Run ESLint to check code quality
+
+### Testing
+
+#### End-to-End Tests (E2E)
+This project uses [Cypress](https://www.cypress.io/) for end-to-end testing.
+
+**Interactive Mode** - Opens Cypress Test Runner with a UI:
+```bash
+npm run test:e2e
+```
+
+**Headless Mode** - Runs tests in the terminal without UI (useful for CI/CD):
+```bash
+npm run test:e2e:headless
+```
+
+**Note:** Currently, this project does not have unit tests configured. E2E tests are available through Cypress.
+
+#### Setting up E2E Tests
+
+1. Make sure the development server is running:
+```bash
+npm run dev
+```
+
+2. In a separate terminal, run the E2E tests:
+```bash
+npm run test:e2e
+```
+
+3. The Cypress Test Runner will open, allowing you to select and run individual test files.
+
+## Project Structure
+
+- `/app` - Next.js App Router pages and layouts
+- `/components` - Reusable React components
+- `/contexts` - React Context providers
+- `/lib` - Utility functions and configurations
+- `/types` - TypeScript type definitions
+- `/cypress` - End-to-end test files and configurations
+- `/public` - Static assets
 
 ## Learn More
 

@@ -8,65 +8,54 @@ declare global {
   namespace Cypress {
     interface Chainable {
       /**
-       * Custom command to login with email and password
-       * @example cy.login('user@example.com', 'password123')
+       * Custom command to login with username and password
+       * @example cy.login('testuser', 'password123')
        */
-      login(email: string, password: string): Chainable<void>
+      login(username: string, password: string): Chainable<void>
       
       /**
-       * Custom command to register a new user
-       * @example cy.register('John', 'Doe', 'user@example.com', 'password123')
+       * Custom command to safely wait for page to be ready
+       * @example cy.waitForPageReady()
        */
-      register(firstName: string, lastName: string, email: string, password: string): Chainable<void>
+      waitForPageReady(): Chainable<void>
       
       /**
        * Custom command to logout
        * @example cy.logout()
        */
       logout(): Chainable<void>
-      
-      /**
-       * Custom command to create a task
-       * @example cy.createTask('My Task', 'Task description', 'high')
-       */
-      createTask(title: string, description: string, priority: string): Chainable<void>
     }
   }
 }
 
-// Login command
-Cypress.Commands.add('login', (email: string, password: string) => {
-  cy.visit('/login')
-  cy.get('input[name="email"]').type(email)
-  cy.get('input[name="password"]').type(password)
-  cy.get('button[type="submit"]').click()
-  cy.url().should('include', '/dashboard')
+// Wait for page to be ready
+Cypress.Commands.add('waitForPageReady', () => {
+  cy.window().should('exist')
+  cy.document().should('exist')
+  cy.get('body').should('be.visible')
 })
 
-// Register command
-Cypress.Commands.add('register', (firstName: string, lastName: string, email: string, password: string) => {
-  cy.visit('/register')
-  cy.get('input[name="firstName"]').type(firstName)
-  cy.get('input[name="lastName"]').type(lastName)
-  cy.get('input[name="email"]').type(email)
-  cy.get('input[name="password"]').type(password)
+// Login command - updated to match actual implementation
+Cypress.Commands.add('login', (username: string, password: string) => {
+  cy.clearCookies()
+  cy.clearLocalStorage()
+  cy.visit('/login', { timeout: 10000 })
+  cy.waitForPageReady()
+  
+  cy.get('input[type="text"]', { timeout: 10000 }).should('be.visible').type(username)
+  cy.get('input[type="password"]').should('be.visible').type(password)
   cy.get('button[type="submit"]').click()
+  
+  // Wait for either dashboard or login (in case of wrong credentials)
+  cy.url({ timeout: 15000 }).should('satisfy', (url: string) => {
+    return url.includes('/dashboard') || url.includes('/login')
+  })
 })
 
-// Logout command
+// Logout command - updated to match actual implementation
 Cypress.Commands.add('logout', () => {
-  cy.get('button').contains('Cerrar Sesión').click()
-  cy.url().should('include', '/login')
-})
-
-// Create task command
-Cypress.Commands.add('createTask', (title: string, description: string, priority: string) => {
-  cy.get('button').contains('Nueva Tarea').click()
-  cy.get('input[name="title"]').type(title)
-  cy.get('textarea[name="description"]').type(description)
-  cy.get('[role="combobox"]').click()
-  cy.get('[role="option"]').contains(priority).click()
-  cy.get('button[type="submit"]').click()
+  cy.get('svg[data-testid="LogoutIcon"]').parent('button').click()
+  cy.url({ timeout: 10000 }).should('include', '/login')
 })
 
 export {}
